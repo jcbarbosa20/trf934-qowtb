@@ -1,0 +1,25 @@
+name:Traffic
+on:
+  schedule:
+    - cron: '*/12 * * * *'
+jobs:
+  traffic:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v4
+    - run: pip install requests fake-useragent
+    - run: |
+        cat > bot.py << 'EOF'
+import requests,random,time
+from fake_useragent import UserAgent
+ua=UserAgent()
+t="https://v0-dollar-price-today.vercel.app/"
+for _ in range(450):
+    try:
+        r=requests.get(t+random.choice(["/","/about","/"]),headers={'User-Agent':ua.random},timeout=10)
+        print("OK:",r.status_code)
+        time.sleep(1)
+    except:pass
+EOF
+        python bot.py
